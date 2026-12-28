@@ -111,7 +111,7 @@ test('resolveCosyVersion: 真实安装环境下能解析出 1.1.32（集成检�
 //   <盘>\Qwen\QwenWorkCN 一类两级布局 → Cosy-Version 静默回退 1.1.32 数个版本。
 // ---------------------------------------------------------------------------
 
-test('installRootCandidates: 覆盖扁平布局 qwenwork/QwenWorkCN 与根下 QwenWorkCN', () => {
+test('installRootCandidates: 覆盖扁平布局 qwenwork/QwenWorkCN 与根下 QwenWorkCN', { skip: process.platform !== 'win32' ? 'Windows drive layout' : false }, () => {
   const drives = process.env.QWEN_INSTALL_DRIVES;
   process.env.QWEN_INSTALL_DRIVES = 'D:';
   try {

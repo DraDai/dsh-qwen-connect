@@ -3,6 +3,7 @@
 // 用 react-dom/server 做 SSR 渲染 —— 能真正执行组件代码而不需要浏览器 DOM。
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -21,12 +22,15 @@ let depRootCache;
 function dependencyRoots() {
   const roots = [];
   if (process.env.DSH_REACT_MODULES) roots.push(path.resolve(process.env.DSH_REACT_MODULES));
-  const roaming = process.env.APPDATA ?? path.join(process.env.USERPROFILE ?? '', 'AppData', 'Roaming');
-  roots.push(path.join(roaming, 'dsh-desktop', 'harness', 'profiles', 'node_modules'));
-  roots.push(
-    path.join(process.env.USERPROFILE ?? '', '.dsh', 'profiles', 'node_modules'),
-    path.join(process.env.LOCALAPPDATA ?? '', 'npm-cache', '_npx', '1e7f6d9597241db0', 'node_modules'),
-  );
+  if (process.platform === 'win32') {
+    const roaming = process.env.APPDATA ?? path.join(process.env.USERPROFILE ?? '', 'AppData', 'Roaming');
+    roots.push(path.join(roaming, 'dsh-desktop', 'harness', 'profiles', 'node_modules'));
+    roots.push(path.join(process.env.LOCALAPPDATA ?? '', 'npm-cache', '_npx', '1e7f6d9597241db0', 'node_modules'));
+  } else {
+    const home = process.env.HOME ?? os.homedir();
+    roots.push(path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'dsh', 'profiles', 'node_modules'));
+  }
+  roots.push(path.join(process.env.DSH_HOME ?? path.join(process.env.HOME ?? process.env.USERPROFILE ?? '', '.dsh'), 'profiles', 'node_modules'));
   return roots;
 }
 function resolveFromRoot(root, name) {

@@ -44,18 +44,21 @@ export function candidateRoots() {
   // 1) 显式 DSH_HOME
   if (process.env.DSH_HOME) push('DSH_HOME 环境变量', process.env.DSH_HOME);
 
-  const appData = process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming');
-  const localAppData = process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local');
   const home = os.homedir();
-
-  // 2) DSH Desktop
-  push('DSH Desktop', path.join(appData, 'dsh-desktop', 'harness'));
-  // 3) DSH Desktop 备用位置
-  push('DSH Desktop（Local）', path.join(localAppData, 'dsh-desktop', 'harness'));
-  // 4) DSH CLI
-  push('DSH CLI', path.join(home, '.dsh'));
-  // 5) DSH CLI（XDG）
-  push('DSH CLI（XDG）', path.join(home, '.config', 'dsh'));
+  if (process.platform === 'win32') {
+    const appData = process.env.APPDATA ?? path.join(home, 'AppData', 'Roaming');
+    const localAppData = process.env.LOCALAPPDATA ?? path.join(home, 'AppData', 'Local');
+    // 2) DSH Desktop
+    push('DSH Desktop', path.join(appData, 'dsh-desktop', 'harness'));
+    // 3) DSH Desktop 备用位置
+    push('DSH Desktop（Local）', path.join(localAppData, 'dsh-desktop', 'harness'));
+    // 4) DSH CLI
+    push('DSH CLI', path.join(home, '.dsh'));
+  } else {
+    // Linux / macOS：优先 XDG 与用户主目录，不生成 Windows AppData 候选
+    push('DSH CLI（XDG）', path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'dsh'));
+    push('DSH CLI', path.join(home, '.dsh'));
+  }
 
   return out;
 }

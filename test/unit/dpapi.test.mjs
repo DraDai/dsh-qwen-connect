@@ -4,7 +4,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { stripDpapiPrefix, buildPowerShellScript, isSupportedPlatform, unprotectMasterKey } from '../../lib/dpapi.js';
+import { stripDpapiPrefix, buildPowerShellScript, isSupportedPlatform, credentialBackend, unprotectMasterKey } from '../../lib/dpapi.js';
+import { derivePeanutsKey, resolveLinuxMasterKey, LINUX_MASTER_KEY_ENV } from '../../lib/linux-keyring.js';
 import { ErrorCode } from '../../lib/errors.js';
 
 test('stripDpapiPrefix removes the 5-byte DPAPI prefix', () => {
@@ -42,8 +43,11 @@ test('PowerShell script performs no file writes', () => {
   assert.ok(!/Out-File|Set-Content|Add-Content/.test(s));
 });
 
-test('isSupportedPlatform reflects win32', () => {
-  assert.equal(isSupportedPlatform(), process.platform === 'win32');
+test('isSupportedPlatform reflects win32 and linux', () => {
+  assert.equal(isSupportedPlatform(), process.platform === 'win32' || process.platform === 'linux');
+  assert.equal(credentialBackend('win32'), 'dpapi');
+  assert.equal(credentialBackend('linux'), 'linux-keyring');
+  assert.equal(credentialBackend('darwin'), 'unsupported');
 });
 
 test('unprotectMasterKey rejects empty/invalid encrypted_key', () => {
@@ -51,7 +55,7 @@ test('unprotectMasterKey rejects empty/invalid encrypted_key', () => {
   assert.throws(() => unprotectMasterKey(null), (e) => e.code === ErrorCode.CREDENTIALS_MALFORMED);
 });
 
-test('unprotectMasterKey on non-DPAPI blob -> CREDENTIALS_MALFORMED', () => {
+test('unprotectMasterKey on non-DPAPI blob -> CREDENTIALS_MALFORMED', { skip: process.platform !== 'win32' ? 'Windows DPAPI prefix' : false }, () => {
   const bad = Buffer.from('NOTDPAPI' + 'x'.repeat(30)).toString('base64');
   assert.throws(() => unprotectMasterKey(bad), (e) => e.code === ErrorCode.CREDENTIALS_MALFORMED);
 });

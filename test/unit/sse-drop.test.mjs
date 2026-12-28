@@ -333,7 +333,11 @@ test('runtime-identity: 默认候选惰性求值、memo 复用、清缓存可重
     QWEN_INSTALL_DRIVES: 'Z:',
     USERPROFILE: 'C:\\Users\\test',
   });
-  assert.ok(second.some((p) => p.startsWith('Z:\\')), '清缓存后必须重新枚举盘符');
+  if (process.platform === 'win32') {
+    assert.ok(second.some((p) => p.startsWith('Z:\\')), '清缓存后必须重新枚举盘符');
+  } else {
+    assert.ok(second.every((p) => !p.includes('AppData')), 'Linux 下不得生成 Windows AppData 候选');
+  }
   assert.equal(defaultInstallRootCandidates(), second, '重算后重新命中 memo');
 
   assert.ok(Array.isArray(DEFAULT_INSTALL_ROOT_CANDIDATES), '兼容导出仍是数组');

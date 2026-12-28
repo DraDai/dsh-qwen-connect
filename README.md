@@ -10,7 +10,7 @@
 
 ## 项目介绍
 
-DSH Qwen Connect 是一个面向 AI 编程工作流的模型接入插件（`@xiao-hans/dsh-qwen-connect）。使用已授权的千问办公账号登录后，即可在 DSH 中选择模型、发送对话和执行工具调用。
+DSH Qwen Connect 是一个面向 AI 编程工作流的模型接入插件（`@xiao-hans/dsh-qwen-connect`）。本仓库是 [xiao-hans/dsh-qwen-connect](https://github.com/xiao-hans/dsh-qwen-connect) 的 Linux 适配分支（fork），在保留上游协议与多站点能力的基础上补齐了 Linux 桌面客户端凭据复用与 XDG 路径支持。使用已授权的千问办公账号登录后，即可在 DSH 中选择模型、发送对话和执行工具调用。
 
 ## 核心功能
 
@@ -25,7 +25,10 @@ DSH Qwen Connect 是一个面向 AI 编程工作流的模型接入插件（`@xia
 要求 Node.js `^22.19.0 || >=24.0.0`。本插件零运行时依赖，宿主能力均走 `peerDependencies`。
 
 ```bash
-# 通过 DSH 插件命令安装（显式指定版本号）
+# 从本 Linux 适配分支安装
+dsh plugin add github:DraDai/dsh-qwen-connect
+
+# 或安装上游 npm 版本（显式指定版本号）
 dsh plugin add "@xiao-hans/dsh-qwen-connect@0.4.3"
 
 # 或在已有的 DSH profile 目录中安装 / 升级
@@ -36,8 +39,10 @@ pnpm add "@xiao-hans/dsh-qwen-connect@0.4.3" --registry=https://registry.npmjs.o
 
 ## 登录方式
 
-1. **自动复用桌面 App（Windows 默认）**：本机已安装并登录千问办公桌面 App 时，按需通过 Windows DPAPI 解密读取登录态；仅在内存中按需取用，不复制或改写原 `auth-v2.dat`。
-2. **插件内主动登录（跨平台可用）**：未安装桌面 App、在非 Windows 环境，或点击退出桌面复用后，可直接通过浏览器 PKCE 跳转、企业专属域名或 PAT 令牌登录；凭据由 DSH `ctx.credentials` 托管。
+1. **自动复用桌面 App（Windows / Linux）**：本机已安装并登录千问办公桌面 App 时，按需解密读取登录态；仅在内存中按需取用，不复制或改写原 `auth-v2.dat`。
+   - Windows：`%APPDATA%\QwenWorkCN`，通过 DPAPI 解主密钥。
+   - Linux：`$XDG_CONFIG_HOME/QwenWorkCN`（默认 `~/.config/QwenWorkCN`），按 Secret Service（`secret-tool`）、`QWENWORK_LINUX_MASTER_KEY` 或 Chromium `peanuts` 派生密钥解析主密钥，并支持 AES-128-CBC 的 v10/v11 载荷。
+2. **插件内主动登录（跨平台可用）**：未安装桌面 App、密钥环不可用，或点击退出桌面复用后，可直接通过浏览器 PKCE 跳转、企业专属域名或 PAT 令牌登录；凭据由 DSH `ctx.credentials` 托管。
 3. **退出与重新复用**：退出插件登录后暂停自动复用桌面登录态，避免“退出后仍保持登录”；设置卡片提供一键重新复用本机 App 入口。
 
 ## 设置卡片与模型管理

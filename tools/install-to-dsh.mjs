@@ -56,10 +56,13 @@ function parseArgs(argv) {
 // 探测
 // ---------------------------------------------------------------------------
 
-/** 默认 profile 目录：%APPDATA%\dsh-desktop\harness\profiles\web */
+/** 默认 profile 目录：Windows %APPDATA%\dsh-desktop\harness\profiles\web；Linux ~/.dsh/profiles/web */
 function defaultProfileDir() {
-  const roaming = process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(roaming, 'dsh-desktop', 'harness', 'profiles', 'web');
+  if (process.platform === 'win32') {
+    const roaming = process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming');
+    return path.join(roaming, 'dsh-desktop', 'harness', 'profiles', 'web');
+  }
+  return path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'profiles', 'web');
 }
 
 /** DSH 的共享 node_modules（peer 依赖所在处）。 */
@@ -529,8 +532,9 @@ async function main() {
 
   // ---- 前置条件 ----
   console.log('前置条件检查：');
-  const roaming = process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming');
-  const credDir = path.join(roaming, 'QwenWorkCN');
+  const credDir = process.platform === 'linux'
+    ? path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'QwenWorkCN')
+    : path.join(process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming'), 'QwenWorkCN');
   const hasCred = fs.existsSync(credDir);
   console.log(`  千问办公登录态: ${hasCred ? '✅ 已找到' : '❌ 未找到'}`);
   if (!hasCred) {
