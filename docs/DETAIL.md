@@ -24,4 +24,4 @@
 
 - **凭证绝不进浏览器**：所有状态、设置与刷新路由按宿主版本严格鉴权（DSH 0.3 校验 `peer.principal.kind === 'owner'`，旧版回退环回或 DSH Desktop 转发校验）；响应与异常信息在返回前一律脱敏。
 - **桌面凭据只读复用，主动登录受宿主托管**：插件不复制或改写本机 `auth-v2.dat`；插件内主动登录取得的凭据托管在 DSH `ctx.credentials`（缺失时回退至插件私有凭据存储）。
-- **平台边界**：Windows 通过 DPAPI 解主密钥；Linux 通过 Secret Service（`secret-tool`）、`QWENWORK_LINUX_MASTER_KEY` 或 Chromium `peanuts` 派生密钥解主密钥，并支持 v10/v11 AES-128-CBC 载荷。密钥环不可用时（如 macOS 或未安装桌面客户端）可直接使用插件内浏览器 PKCE、企业专属域名或 PAT 令牌登录。
+- **平台边界**：Windows 通过 DPAPI 解 `Local State` 主密钥；Linux 读取 `auth-v2.dat` 的 `QWSG` v1 格式，调用千问办公官方 Linux 客户端自带的 `@qoder/security-guard` 原生模块解密（无 `Local State`）。未安装 Linux 客户端或 macOS 环境可直接使用插件内浏览器 PKCE、企业专属域名或 PAT 令牌登录。

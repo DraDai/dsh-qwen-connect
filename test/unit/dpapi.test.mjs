@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { stripDpapiPrefix, buildPowerShellScript, isSupportedPlatform, credentialBackend, unprotectMasterKey } from '../../lib/dpapi.js';
-import { derivePeanutsKey, resolveLinuxMasterKey, LINUX_MASTER_KEY_ENV } from '../../lib/linux-keyring.js';
 import { ErrorCode } from '../../lib/errors.js';
 
 test('stripDpapiPrefix removes the 5-byte DPAPI prefix', () => {
@@ -53,6 +52,10 @@ test('isSupportedPlatform reflects win32 and linux', () => {
 test('unprotectMasterKey rejects empty/invalid encrypted_key', () => {
   assert.throws(() => unprotectMasterKey(''), (e) => e.code === ErrorCode.CREDENTIALS_MALFORMED);
   assert.throws(() => unprotectMasterKey(null), (e) => e.code === ErrorCode.CREDENTIALS_MALFORMED);
+});
+
+test('unprotectMasterKey on Linux rejects Local State path', { skip: process.platform !== 'linux' ? 'Linux only' : false }, () => {
+  assert.throws(() => unprotectMasterKey('YQ=='), (e) => e.code === ErrorCode.UNSUPPORTED_PLATFORM);
 });
 
 test('unprotectMasterKey on non-DPAPI blob -> CREDENTIALS_MALFORMED', { skip: process.platform !== 'win32' ? 'Windows DPAPI prefix' : false }, () => {

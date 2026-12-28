@@ -41,7 +41,7 @@ pnpm add "@xiao-hans/dsh-qwen-connect@0.4.3" --registry=https://registry.npmjs.o
 
 1. **自动复用桌面 App（Windows / Linux）**：本机已安装并登录千问办公桌面 App 时，按需解密读取登录态；仅在内存中按需取用，不复制或改写原 `auth-v2.dat`。
    - Windows：`%APPDATA%\QwenWorkCN`，通过 DPAPI 解主密钥。
-   - Linux：`$XDG_CONFIG_HOME/QwenWorkCN`（默认 `~/.config/QwenWorkCN`），按 Secret Service（`secret-tool`）、`QWENWORK_LINUX_MASTER_KEY` 或 Chromium `peanuts` 派生密钥解析主密钥，并支持 AES-128-CBC 的 v10/v11 载荷。
+   - Linux：`$XDG_CONFIG_HOME/QwenWorkCN`（默认 `~/.config/QwenWorkCN`），读取 `QWSG` v1 格式的 `auth-v2.dat`，经客户端自带的 `@qoder/security-guard` 原生模块解密；无需 `Local State`。
 2. **插件内主动登录（跨平台可用）**：未安装桌面 App、密钥环不可用，或点击退出桌面复用后，可直接通过浏览器 PKCE 跳转、企业专属域名或 PAT 令牌登录；凭据由 DSH `ctx.credentials` 托管。
 3. **退出与重新复用**：退出插件登录后暂停自动复用桌面登录态，避免“退出后仍保持登录”；设置卡片提供一键重新复用本机 App 入口。
 
