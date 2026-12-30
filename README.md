@@ -2,95 +2,106 @@
 
 <h1 align="center">DSH Qwen Connect</h1>
 
-<p align="center">在 DeepSeek Harness 中使用千问办公（QwenWork）的模型。</p>
+<p align="center">Use QwenWork models inside DeepSeek Harness.</p>
 
-<p align="center">国内版 · 国际版 · 企业 VPC<br/>多协议流式接入 · 模型管理</p>
+<p align="center">China edition · International edition · Enterprise VPC<br/>Multi-protocol streaming · Model management</p>
 
 ---
 
-## 项目介绍
+English | [中文](README.zh.md)
 
-DSH Qwen Connect 是一个面向 AI 编程工作流的模型接入插件（`@xiao-hans/dsh-qwen-connect`）。本仓库是 [xiao-hans/dsh-qwen-connect](https://github.com/xiao-hans/dsh-qwen-connect) 的 Linux 适配分支（fork），在保留上游协议与多站点能力的基础上补齐了 Linux 桌面客户端凭据复用与 XDG 路径支持。使用已授权的千问办公账号登录后，即可在 DSH 中选择模型、发送对话和执行工具调用。
+[![DSH](https://img.shields.io/badge/DSH-0.2.3%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
-## 核心功能
+## Compatibility
 
-- 双站点接入：国内、国际与企业专属网关。
-- 灵活登录：复用本人的桌面登录态，或通过浏览器、企业域名、PAT 登录；支持个人与企业身份切换。
-- 动态模型目录：模型能力、思考档位、首选和启停管理随账号目录更新。
-- 四协议适配：Anthropic Messages、OpenAI Chat、Responses 和 Gemini，支持流式输出、多轮对话、工具调用及可用的图片输入。
-- 账号与连接维护：积分和钱包读数、停滞守卫、模型级限流与超时处理。
+| Item | Value |
+|---|---|
+| DSH (`engines.dsh`) | `>=0.2.3` |
+| Verified DSH | `0.4.0-rc.2` |
+| Node.js | `^22.19.0 \|\| >=24.0.0` |
 
-## 快速开始
+## Introduction
 
-要求 Node.js `^22.19.0 || >=24.0.0`。本插件零运行时依赖，宿主能力均走 `peerDependencies`。
+DSH Qwen Connect is a model-access plugin for AI coding workflows (`@xiao-hans/dsh-qwen-connect`). This repository is the Linux adaptation fork of [xiao-hans/dsh-qwen-connect](https://github.com/xiao-hans/dsh-qwen-connect): it preserves the upstream protocol and multi-site capabilities while adding Linux desktop credential reuse and XDG path support. After signing in with an authorized QwenWork account, you can select models, send messages, and execute tool calls in DSH.
+
+## Features
+
+- Dual-site access: China, International, and enterprise-dedicated gateways.
+- Flexible sign-in: reuse your desktop sign-in state, or sign in via browser, enterprise domain, or PAT; supports personal and enterprise identity switching.
+- Dynamic model catalog: model capabilities, thinking levels, favorites, and enable/disable management update with the account catalog.
+- Four protocol adapters: Anthropic Messages, OpenAI Chat, Responses, and Gemini, with streaming output, multi-turn conversations, tool calls, and available image input.
+- Account and connection maintenance: credits and wallet readings, stall guard, per-model rate limits, and timeout handling.
+
+## Quick start
+
+Requires Node.js `^22.19.0 || >=24.0.0`. The plugin has zero runtime dependencies; host capabilities are declared through `peerDependencies`.
 
 ```bash
-# 从本 Linux 适配分支安装
+# Install from this Linux adaptation fork
 dsh plugin add github:DraDai/dsh-qwen-connect
 
-# 或安装上游 npm 版本（显式指定版本号）
+# Or install the upstream npm package (explicit version)
 dsh plugin add "@xiao-hans/dsh-qwen-connect@0.4.3"
 
-# 或在已有的 DSH profile 目录中安装 / 升级
+# Or add / upgrade inside an existing DSH profile directory
 pnpm add "@xiao-hans/dsh-qwen-connect@0.4.3" --registry=https://registry.npmjs.org
 ```
 
-安装或升级后请**完全重启 DSH**。更多部署与排障细节见 [安装说明.md](./安装说明.md) 与 [docs/DETAIL.md](./docs/DETAIL.md)。
+**Fully restart DSH** after installing or upgrading. For more deployment and troubleshooting details, see the [installation notes](./安装说明.md) (Chinese) and [docs/DETAIL.md](./docs/DETAIL.md).
 
-## 登录方式
+## Sign-in methods
 
-1. **自动复用桌面 App（Windows / Linux）**：本机已安装并登录千问办公桌面 App 时，按需解密读取登录态；仅在内存中按需取用，不复制或改写原 `auth-v2.dat`。
-   - Windows：`%APPDATA%\QwenWorkCN`，通过 DPAPI 解主密钥。
-   - Linux：`$XDG_CONFIG_HOME/QwenWorkCN`（默认 `~/.config/QwenWorkCN`），读取 `QWSG` v1 格式的 `auth-v2.dat`，经客户端自带的 `@qoder/security-guard` 原生模块解密；无需 `Local State`。
-2. **插件内主动登录（跨平台可用）**：未安装桌面 App、密钥环不可用，或点击退出桌面复用后，可直接通过浏览器 PKCE 跳转、企业专属域名或 PAT 令牌登录；凭据由 DSH `ctx.credentials` 托管。
-3. **退出与重新复用**：退出插件登录后暂停自动复用桌面登录态，避免“退出后仍保持登录”；设置卡片提供一键重新复用本机 App 入口。
+1. **Automatic desktop app reuse (Windows / Linux)**: when QwenWork is installed and signed in locally, the plugin decrypts and reads the sign-in state on demand; it is kept in memory only and never copies or modifies the original `auth-v2.dat`.
+   - Windows: `%APPDATA%\QwenWorkCN`, unlocking the master key through DPAPI.
+   - Linux: `$XDG_CONFIG_HOME/QwenWorkCN` (default `~/.config/QwenWorkCN`); reads `auth-v2.dat` in the `QWSG` v1 format and decrypts it with the client's bundled `@qoder/security-guard` native module. `Local State` is not required.
+2. **In-plugin sign-in (cross-platform)**: when the desktop app is not installed, the keyring is unavailable, or you turn off desktop reuse, you can sign in through browser PKCE redirect, an enterprise-dedicated domain, or a PAT. Credentials are managed by DSH `ctx.credentials`.
+3. **Sign out and reuse again**: signing out of the plugin pauses automatic desktop sign-in reuse so you do not stay signed in after signing out. The settings card provides a one-click entry to reuse the local app again.
 
-## 设置卡片与模型管理
+## Settings card and model management
 
-- **双站点切换与身份面板**：展示当前登录来源、账户与企业身份、剩余积分/钱包池、网关延迟与成功率。
-- **模型偏好**：支持设置首选模型置顶与逐个停用/启用；停用仅从选择器隐藏，保留精确解析能力以兼容历史会话。
-- **停滞守卫开关**：即时切换 `agent/turn-stopping` 自动续跑守卫，切换过程不卸载监听器。
-- **安全边界**：状态、设置与刷新路由按宿主版本严格鉴权（DSH 0.3 校验 `peer.principal.kind === 'owner'`，0.2.2 回退环回/转发校验）；所有响应与诊断快照在发出前一律脱敏 JWT / Bearer / token。
+- **Dual-site switch and identity panel**: shows the current sign-in source, account and enterprise identity, remaining credits / wallet pools, gateway latency, and success rate.
+- **Model preferences**: pin a preferred model and disable / enable models individually. Disabling only hides a model from the picker while keeping exact resolution for compatibility with historical sessions.
+- **Stall guard switch**: toggles the `agent/turn-stopping` auto-resume guard without unloading listeners.
+- **Security boundary**: status, settings, and refresh routes enforce strict authentication by host version (DSH 0.3 checks `peer.principal.kind === 'owner'`; 0.2.2 falls back to loopback / forwarding checks). All responses and diagnostic snapshots are redacted for JWT / Bearer / tokens before sending.
 
-## 架构概览
+## Architecture overview
 
 ```text
-DSH / 宿主 LlmAdapter
+DSH / host LlmAdapter
   └─ QwenWorkMaasAdapter (lib/maas-adapter.js)
-       ├─ SiteRuntime (lib/site-runtime.js)        国内 / 国际双站点隔离
-       ├─ SiteAuthManager (lib/site-auth.js)       多源认证、多身份切换、退出代次保护
-       ├─ SiteCatalog (lib/maas-catalog.js)        chat-modes-v2 动态目录与思考档位解析
-       ├─ MaasSessionBroker (lib/maas-session.js)  会话交换、单飞与跨账号隔离
-       ├─ ModelGateway (lib/maas-gateway.js)       有界 SSE 解析、看门狗与请求头去重
-       └─ 四协议驱动 (lib/maas-drivers.js)          Anthropic / Chat / Responses / Gemini
+       ├─ SiteRuntime (lib/site-runtime.js)        China / International site isolation
+       ├─ SiteAuthManager (lib/site-auth.js)       Multi-source auth, identity switching, logout generation protection
+       ├─ SiteCatalog (lib/maas-catalog.js)        chat-modes-v2 dynamic catalog and thinking-level resolution
+       ├─ MaasSessionBroker (lib/maas-session.js)  Session exchange, single-flight, cross-account isolation
+       ├─ ModelGateway (lib/maas-gateway.js)       Bounded SSE parsing, watchdog, request-header deduplication
+       └─ Four protocol drivers (lib/maas-drivers.js)  Anthropic / Chat / Responses / Gemini
 ```
 
-此外保留 `lib/chat-shim.js` / `lib/signer-session.js` 与 `research/wasm.bin`（签名 WASM 模块，随包分发）供兼容场景调用。
+In addition, `lib/chat-shim.js` / `lib/signer-session.js` and `research/wasm.bin` (the signing WASM module, shipped with the package) are kept for compatibility scenarios.
 
-## 已知上游约束
+## Known upstream constraints
 
-请仅使用本人或已授权的企业账号，按实际账户权限及服务条款使用。
+Please use only your own account or an authorized enterprise account, in accordance with the actual account permissions and terms of service.
 
-- 部分模型对高重复度长输入会长时间不返回，插件默认配置输出上限与流空闲超时保护。
-- 早期部分网关版本会忽略关思考字段；对下发 `thinking_policy` 或 `reasoning_config.efforts` 的模型，适配器会严格按上游声明暴露并收敛思考档位。
-- 企业 VPC 网关对 `anthropic-beta` 做严格白名单校验，插件仅发送被接受的 `interleaved-thinking-2025-05-14`，并通过正文 `output_config.effort` 传递思考强度。
+- Some models do not return for a long time on highly repetitive long inputs; the plugin enables output limits and stream idle timeout protection by default.
+- Some early gateway versions ignore the thinking-disable field; for models exposing `thinking_policy` or `reasoning_config.efforts`, the adapter exposes and narrows thinking levels strictly according to upstream declarations.
+- Enterprise VPC gateways strictly allowlist `anthropic-beta`; the plugin sends only the accepted `interleaved-thinking-2025-05-14` and passes thinking effort through `body.output_config.effort`.
+- See [docs/已知上游边界.md](./docs/已知上游边界.md) for more details (Chinese).
 
-更多细节见 [docs/已知上游边界.md](./docs/已知上游边界.md)。
-
-## 开发与测试
+## Development and testing
 
 ```bash
-npm test                               # 运行 test/unit/*.test.mjs
-node tools/client-load-check.mjs       # 客户端模块加载与槽位校验
-node tools/client-render-check.mjs     # 设置卡片 SSR 与交互状态机校验
-node tools/host-load-check.mjs         # 宿主入口加载安全性校验
-node tools/apply-check.mjs             # 双站点 provider 注册契约校验
-node tools/seam-failure-check.mjs      # 凭据接缝错误路径校验
-node tools/perf-budget-check.mjs       # 性能预算、回滚开关与静态架构守卫
-node tools/check-upstream-contract.mjs # 静态上游契约漂移检测
-node tools/package-plugin.mjs          # 重新打包 dist/ 产物
+npm test                               # Run test/unit/*.test.mjs
+node tools/client-load-check.mjs       # Client module loading and slot checks
+node tools/client-render-check.mjs     # Settings card SSR and interaction state-machine checks
+node tools/host-load-check.mjs         # Host entry load-safety checks
+node tools/apply-check.mjs             # Dual-site provider registration contract checks
+node tools/seam-failure-check.mjs      # Credential seam failure-path checks
+node tools/perf-budget-check.mjs       # Performance budget, rollback switch, and static architecture guards
+node tools/check-upstream-contract.mjs # Static upstream contract drift detection
+node tools/package-plugin.mjs          # Rebuild dist/ artifacts
 ```
 
 ## License
 
-MIT，见 [LICENSE](./LICENSE)。
+MIT, see [LICENSE](./LICENSE).
